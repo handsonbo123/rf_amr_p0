@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+data/
+results/
+logs/
+models/
+*.pth
+*.pt
+*.ckpt
+*.h5
+*.pkl
+*.npz
+*.tar.bz2
+*.log
+.DS_Store
