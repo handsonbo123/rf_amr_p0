@@ -1,3 +1,22 @@
+> **Document status (added 2026-11-28).** This is the design note written at project start (2026-11-24). It records the plan, not the final implementation, and several items differ from the released code and the paper. Read it as project history only — the paper and the code in this repository are authoritative.
+
+<details>
+<summary>Known differences between this note and the final implementation</summary>
+
+| Item | This note (2026-11-24 plan) | Final implementation / paper |
+|---|---|---|
+| Physics input | 4-D instantaneous amplitude/phase/frequency/normalised amplitude, 6-channel input | 29-D global statistics per record: 8 robust statistics, 4 fourth-order cumulants, 15 cyclostationary correlations, 2 permutation entropies |
+| Physics path | sigmoid gate over time positions (PhysicsGate), per sample | global feature vector projected and concatenated; no per-sample gate (it degraded low-SNR accuracy, see Sec. I of the paper) |
+| Auxiliary head | predicts the modulation label from the physics branch (CE) | regresses the 29-D physics vector from the temporal branch (MSE, lambda = 0.1) |
+| Parameters | ~0.15 M (151,574 in the smoke test) | 194,408 with physics, 185,675 without |
+| Split | 7 / 1.5 / 1.5 | 70 / 15 / 15 (154k / 33k / 33k), identical in effect |
+| Experiment matrix E1-E9 | "pending AutoDL" | completed; see README for the exact commands |
+| Code layout | `models/pgtnet.py`, `models/baselines.py`, `train.py` | `pgtnet_v2.py`, `train_v2.py`, `eval_cfo_*.py` |
+
+</details>
+
+---
+
 # 方向1项目设计：物理引导轻量 Transformer 的低 SNR 调制识别
 
 > 项目代号：RF-AMR-P0　|　建立日期：2026-11-24
