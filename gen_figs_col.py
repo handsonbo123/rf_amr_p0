@@ -54,9 +54,9 @@ def load(name):
         return json.load(f)
 
 
-AUG_CFO_OVERALL_GAIN = 0.0016333333333333384
-AUG_CFO_PHYS_LOW = np.mean([0.5458, 0.5413, 0.5457])
-AUG_CFO_NO_PHYS_LOW = np.mean([0.5387, 0.5409, 0.5456])
+AUG_CFO_OVERALL_GAIN = -0.0003333333333332966   # batch 512, three seeds: -0.03 pp
+AUG_CFO_PHYS_LOW = np.mean([0.5446, 0.5296, 0.5393])
+AUG_CFO_NO_PHYS_LOW = np.mean([0.5380, 0.5380, 0.5396])
 
 # ---------- Figure 1: SNR curve ----------
 P = [load(f'result_v2_fixB_phys_s{s}.json') for s in (42, 43, 44)]
@@ -137,9 +137,16 @@ fig.savefig(os.path.join(OUT, 'fig2_physics_gain.pdf'))
 plt.close(fig)
 
 # ---------- Figure 3: CFO augmentation before/after ----------
+# "Before" is taken from the original evaluation of the gen_cfo_* checkpoints on the
+# device that trained them (archived as cfo_aug_compare_bs256_3090.json). Re-evaluating
+# the same checkpoints on the second GPU moves the drop by one test sample
+# (12.46 vs 12.45 pp); we keep the original evaluation so that Fig. 3 agrees with
+# Table III and with the text. "After" uses the retrained batch-512 checkpoints.
 c = load('cfo_aug_compare.json')
+_arch = os.path.join(RES, 'cfo_aug_compare_bs256_3090.json')
+cb = load('cfo_aug_compare_bs256_3090.json') if os.path.exists(_arch) else c
 labels = ['w/ physics', 'w/o physics']
-before = [c['gen_cfo_phys_s42']['drop'] * 100, c['gen_cfo_nophys_s42']['drop'] * 100]
+before = [cb['gen_cfo_phys_s42']['drop'] * 100, cb['gen_cfo_nophys_s42']['drop'] * 100]
 after = [c['cfoaug_phys_s42']['drop'] * 100, c['cfoaug_nophys_s42']['drop'] * 100]
 x = np.arange(2)
 fig, ax = plt.subplots(figsize=(COL, 2.0))
